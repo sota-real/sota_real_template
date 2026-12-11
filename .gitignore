@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ===== 本项目特定 =====
+# 数据：仓库只保留最小评测数据集及其说明，随仓库提交
+
+# 运行产物与权重
+outputs/*
+!outputs/README.md
+weights/*
+!weights/README.md
+third_party/
+
+# 本地环境与缓存
+.uv/
+*.tmp
+
+# macOS
+.DS_Store
