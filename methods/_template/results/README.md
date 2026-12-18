@@ -4,9 +4,9 @@
 |---|---:|---:|---:|---:|
 | `<dataset>` | TODO | TODO | TODO | TODO |
 
-- 原始指标：`metrics.json`（由 `outputs/<method>/metrics.json` 归档）。
+- 原始指标：`metrics.json`（由 `methods/<method>/outputs/metrics.json` 归档，入库，`report` 从各方案 `results/metrics.json` 汇总）。
 - 计时口径：TODO。
-- 图见 [docs/figures](../../../figures/)；跨方案对比见根 [README.md](../../../../README.md)。
+- 图见 [docs/figures/](../../../docs/figures/)；跨方案对比见根 [README.md](../../../README.md)。
 
 ## 失败样本
 

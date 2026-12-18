@@ -46,8 +46,8 @@
 data/<dataset>/...
    │
    ├─► 预处理 ── TODO
-   ├─► 方案 A ── TODO
-   ├─► 方案 B ── TODO
+   ├─► 方案 A（methods/<method_a>/adapter.py）── TODO
+   ├─► 方案 B（methods/<method_b>/adapter.py）── TODO
    └─► 评估 ──── 统一 MethodResult · 统一指标 · 统一对比图
 ```
 
@@ -62,17 +62,19 @@ sota_real_<direction>/
 ├── docs/
 │   ├── overview.md           # 本页
 │   ├── io_contract.md        # 输入 / 输出 / 坐标 / 指标契约
-│   ├── methods/<name>/       # README.md + paper/ + results/ + data/
-│   ├── appendix/             # 落选 / 未实测
-│   ├── upstream/             # 上游资料
 │   ├── figures/              # 共享图 + INDEX.md
 │   ├── metrics/raw/          # summary.json
+│   ├── upstream/             # 上游资料索引
+│   ├── appendix/             # 附录索引（status=appendix）
 │   └── papers/               # 背景论文
+├── methods/                  # 每个方案一个自包含文件夹
+│   ├── _template/            # 新方案模板
+│   └── <name>/               # method.json + adapter.py + README.md + paper/ + results/ + data/ + outputs/ + weights/
 ├── data/raw/  data/processed/
 ├── src/sota_real_<direction>/
 ├── tests/
 ├── scripts/
-└── outputs/  weights/  third_party/   # 不入库
+└── outputs/  third_party/    # 共享缓存 / 第三方源码（不入库）
 ```
 
 ## 7 复现
@@ -91,7 +93,7 @@ PYTHONPATH=src uv run pytest tests -q
 |---|---|
 | 当前哪个方案最好 | [../README.md](../README.md) |
 | 输入 / 输出 / 指标字段 | [io_contract.md](io_contract.md) |
-| 某个方案的做法、实测、局限 | [methods/](methods/) |
+| 某个方案的做法、实测、局限 | [../methods/](../methods/) |
 | 落选 / 未实测方案 | [appendix/](appendix/) |
 | 上游资料 | [upstream/](upstream/) |
 | 怎么继续找更好的方案 | [../AGENTS.md](../AGENTS.md) |

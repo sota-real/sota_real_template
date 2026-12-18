@@ -1,7 +1,7 @@
 """图件索引与链接自检。
 
 1. 扫描 docs/figures 下的图片，按前缀分组写 docs/figures/INDEX.md；
-2. 检查 README.md 与 docs/*.md 中的本地图片 / 文档链接是否存在。
+2. 检查 README.md、docs/**/*.md 与 methods/**/README.md 中的本地链接是否存在。
 
 用法：
     python scripts/make_figures.py
@@ -30,7 +30,7 @@ def figure_index(fig_dir: Path) -> dict[str, list[str]]:
 
 
 def write_index(fig_dir: Path, groups: dict[str, list[str]]) -> Path:
-    lines = ["# 图件索引", "", "由 `scripts/make_figures.py` 生成；命名约定见 [README.md](../overview.md)。", ""]
+    lines = ["# 图件索引", "", "由 `scripts/make_figures.py` 生成；命名约定见 [README.md](README.md)。", ""]
     for prefix, files in groups.items():
         lines.append(f"## {prefix}")
         lines.append("")
@@ -41,11 +41,18 @@ def write_index(fig_dir: Path, groups: dict[str, list[str]]) -> Path:
     return target
 
 
+def iter_link_check_files() -> list[Path]:
+    files: list[Path] = [ROOT / "README.md"]
+    for base in (ROOT / "docs", ROOT / "methods"):
+        if base.is_dir():
+            files.extend(sorted(base.rglob("*.md")))
+    return [p for p in files if p.is_file()]
+
+
 def check_links() -> list[tuple[str, str]]:
-    files = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
     bad: list[tuple[str, str]] = []
-    for path in files:
-        if not path.is_file() or path.name == "INDEX.md" or "_template" in path.parts:
+    for path in iter_link_check_files():
+        if path.name == "INDEX.md" or "_template" in path.parts:
             continue
         for match in LINK_PATTERN.finditer(path.read_text(encoding="utf-8")):
             link = match.group(1).strip()

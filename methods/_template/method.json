@@ -1,0 +1,9 @@
+{
+  "name": "example_method",
+  "display_name": "Example Method",
+  "stage": "main",
+  "status": "candidate",
+  "license": "TODO",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

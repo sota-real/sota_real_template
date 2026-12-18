@@ -3,13 +3,14 @@
 > `sota_real` 系列的**方向无关**实验模板。复制一份、改名为 `sota_real_<direction>`、填入数据与方案，
 > 让 AI 按 [AGENTS.md](AGENTS.md) 持续维护「**当前时间点各维度最优**」的结论。
 
-本模板把两个真实项目（`sota_real_3d_reconstruction`、`sota_real_img2cad`）里验证过的组织方式固化成骨架：
+本模板把真实项目里验证过的组织方式固化成骨架：
 
 - **根 `README.md` = 汇总报告**（试验用途和日期 + 结论 + 榜单 + 带图对比），打开就能看结论；
 - **`docs/overview.md` = 项目概况**（目标 / 数据 / 评测口径 / 复现 / 目录结构），README 顶部链接过去；
-- **`docs/methods/<name>/` = 每个方案一个文件夹**，固定 `README.md + paper/ + results/ + data/`，
-  论文、中间结果、数据放在一起；
-- **`AGENTS.md` = AI 接手手册**，写清铁律、目录契约、接入流程、评测契约与交付 checklist。
+- **`methods/<name>/` = 每个方案一个自包含文件夹**，固定 `method.json + adapter.py + README.md + paper/ + results/ + data/`；
+  代码、文档、论文、指标归档、运行产物（`outputs/`）、权重（`weights/`）都在同一个目录里；
+- **共享资产集中放**：`data/` 评测集、`docs/` 项目级文档与对比图、`scripts/` 数据/报告脚本、`src/` 公共代码；
+- **`AGENTS.md` = AI 接手手册**，写清铁律、目录契约、接入/删除流程、评测契约与交付 checklist。
 
 ---
 
@@ -30,10 +31,11 @@ python scripts/fetch_data.py --download
 # 4) 构建统一格式（在 scripts/build_dataset.py::normalize 里实现转换）
 python scripts/build_dataset.py
 
-# 5) 接第一个方案（按 AGENTS.md §5），跑出 outputs/<method>/metrics.json
+# 5) 接第一个方案：cp -r methods/_template methods/<method>，改 method.json 与 adapter.py
+#    跑出 methods/<method>/outputs/metrics.json 并归档到 methods/<method>/results/metrics.json
 PYTHONPATH=src uv run python -m sota_real_<direction>.cli.main report
 
-# 6) 写报告：根 README.md（汇总）+ docs/methods/<method>/（单方案）+ docs/overview.md（概况）
+# 6) 写报告：根 README.md（汇总）+ methods/<method>/README.md（单方案）+ docs/overview.md（概况）
 python scripts/make_figures.py     # 图件索引 + 链接自检
 ```
 
@@ -46,34 +48,41 @@ sota_real_<direction>/
 ├── README.md                 # 汇总报告（结论 / 榜单 / 带图对比）——最终交付的主文档
 ├── AGENTS.md                 # AI 接手手册：铁律 / 目录契约 / 接入流程 / 评测契约 / checklist
 ├── CITATION.cff  LICENSE  .gitignore  .python-version  pyproject.toml
-├── docs/
+├── methods/                  # 每个方案一个自包含文件夹（唯一事实来源）
+│   ├── _template/            # 方案模板：method.json + adapter.py + README.md + paper/ + results/ + data/
+│   └── <name>/               # snake_case 方案名
+│       ├── method.json       # 元数据：name / display_name / stage / status / license / paper / adapter
+│       ├── adapter.py        # 唯一入口 run(...) -> MethodResult
+│       ├── README.md         # 方法 / 实测 / 优缺点 / 适用 / 复现
+│       ├── paper/            # 论文 PDF 与出处（或 UPSTREAM.md）
+│       ├── results/          # metrics.json 归档（入库，report 的唯一输入）
+│       ├── data/             # 输入与产物路径说明
+│       ├── outputs/          # 运行产物（gitignore）
+│       └── weights/          # 权重（gitignore，可选）
+├── docs/                     # 共享文档与跨方案证据
 │   ├── overview.md           # 项目概况（README 顶部链接到它）
 │   ├── io_contract.md        # 输入 / 输出 / 坐标 / 产物路径 / 指标字段契约
 │   ├── README.md             # 文档索引
-│   ├── methods/_template/    # 方案文件夹模板（复制为 methods/<name>/）
-│   │   ├── README.md         # 方法 / 实测 / 优缺点 / 适用 / 复现
-│   │   ├── paper/            # 论文 PDF 与出处
-│   │   ├── results/          # 该方案的 metrics.json
-│   │   └── data/             # 输入与产物路径说明
 │   ├── figures/              # 共享汇总图（data_* / compare_* / montage_*）
 │   ├── metrics/raw/          # 跨方案汇总指标（summary.json）
-│   ├── upstream/             # 上游项目 README / 链接
-│   ├── appendix/             # 落选 / 未实测方案
+│   ├── upstream/README.md    # 上游资料索引（正文在各方案 paper/UPSTREAM.md）
+│   ├── appendix/README.md    # 附录索引（status=appendix 的方案）
 │   └── papers/               # 未归属单一方案的背景论文
 ├── data/
 │   ├── raw/                  # 原始数据 + SOURCES.json（URL / SHA256 / 许可）
 │   └── processed/            # 统一格式 + MANIFEST.json
-├── outputs/                  # 运行产物（<method>/metrics.json + 点云 / SVG / 网格等）
-├── weights/                  # 权重（不入库）
+├── outputs/                  # 跨方案共享缓存（gitignore；方案产物不写这里）
+├── third_party/              # 第三方源码（gitignore，可选）
 ├── scripts/
 │   ├── fetch_data.py         # 按 SOURCES.json 下载 / 校验
 │   ├── build_dataset.py      # raw → processed（含 normalize 钩子）
 │   └── make_figures.py       # 图件索引 + 链接自检
 ├── src/sota_real_template/
-│   ├── paths.py              # 统一路径与环境变量
+│   ├── paths.py              # 统一路径与环境变量（methods_dir / method_outputs_dir ...）
+│   ├── registry.py           # 方案发现：扫描 methods/*/method.json、按路径加载 adapter.py
 │   ├── types.py              # MethodResult：所有方案的统一出口
 │   └── cli/main.py           # sota-real-template {info,report}
-└── tests/test_smoke.py
+└── tests/test_smoke.py  tests/test_methods_contract.py
 ```
 
 ---
@@ -87,7 +96,7 @@ sota_real_<direction>/
 | `SOTA_REAL_TEMPLATE` | `SOTA_REAL_<DIRECTION>` | `src/.../paths.py::ENV_PREFIX`、文档环境变量 |
 | `<direction>` | 技术方向（如 `defect_detection`） | README / AGENTS / docs / CITATION |
 | `<dataset>` | 数据集名 | overview / io_contract / data |
-| `<method>` | 方案名 | methods 文件夹、outputs、README 榜单 |
+| `<method>` | 方案名（snake_case，如 `yolov8s_seg`） | `methods/<name>/`、`method.json`、README 榜单 |
 | `<your-name>` | 作者 | `pyproject.toml`、`LICENSE`、`CITATION.cff` |
 
 > 改完跑 `PYTHONPATH=src uv run pytest tests -q` 与 `python scripts/make_figures.py`，确认包名与链接都正确。
@@ -98,7 +107,7 @@ sota_real_<direction>/
 
 ```bash
 uv sync --extra dev
-PYTHONPATH=src uv run pytest tests -q          # 冒烟测试
+PYTHONPATH=src uv run pytest tests -q          # 冒烟 + 方案契约测试
 PYTHONPATH=src uv run python -m sota_real_template.cli.main info
 python scripts/make_figures.py                 # 生成 docs/figures/INDEX.md 并检查链接
 ```
@@ -150,7 +159,7 @@ python scripts/make_figures.py                 # 生成 docs/figures/INDEX.md �
    - 输出可运行的实验脚本/推理脚本/评估脚本；
    - 输出每张样本的 JSON 结果和必要可视化；
    - 总结各方案优缺点，并给出在 `<显存上限>` 内推荐方案；
-   - 保持项目结构清晰，补充 README，说明环境、运行方式、数据放置方式、实验结论。
+   - 保持项目结构清晰（每个方案一个 `methods/<snake_case>/` 自包含目录），补充 README，说明环境、运行方式、数据放置方式、实验结论。
 9. 验收标准：
    - 能在 `<显存上限>` 内稳定运行；
    - 能对 `<样本数>` 张真实场景图片完成 OCR + KIE；

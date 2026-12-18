@@ -22,26 +22,31 @@
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `method` | str | 方案名 |
+| `method` | str | 方案名（= `methods/<name>/` 目录名 = `method.json.name`） |
 | `dataset` | str | 数据集名 |
 | `metrics` | dict[str, float] | 统一指标，键名见 §5 |
 | `artifacts` | dict[str, str] | 产物路径（相对仓库根） |
 | `notes` | str | 计时口径 / 失败模式 / 许可 |
 
-## 4 产物路径
+## 4 产物路径（方案自包含）
 
 ```
-outputs/<method>/
-├── metrics.json          # 本方案在本数据集上的指标
-├── <artifact>            # 点云 / SVG / 网格 / 预测图等
-docs/methods/<method>/
-├── README.md             # 方法报告
-├── paper/                # 论文 / 上游链接
-├── results/              # metrics.json 归档 + README
-└── data/                 # 输入与产物说明
-docs/metrics/raw/summary.json   # 跨方案汇总
-docs/figures/                   # 共享图
+methods/<name>/                 # 方案唯一事实来源
+├── method.json                 # 元数据（name / display_name / stage / status / license）
+├── adapter.py                  # run(...) -> MethodResult
+├── README.md                   # 方法报告
+├── paper/                      # 论文 / 上游链接 / UPSTREAM.md
+├── results/                    # metrics.json 归档（入库）+ README
+├── data/                       # 输入与产物说明
+├── outputs/                    # 运行产物（gitignore）；paths.method_outputs_dir(name)
+└── weights/                    # 权重（gitignore，可选）；paths.method_weights_dir(name)
+
+docs/metrics/raw/summary.json   # 跨方案汇总（report 生成，读 methods/*/results/metrics.json）
+docs/figures/                   # 共享对比图
 ```
+
+- 方案运行产物禁止写到根 `outputs/`（根 `outputs/` 仅放跨方案共享缓存）。
+- 删除方案 = 删除 `methods/<name>/` + 重跑 `report`；无需清理其他目录。
 
 ## 5 指标字段
 
@@ -55,8 +60,8 @@ docs/figures/                   # 共享图
 
 ## 6 新增方案的最小要求
 
-1. 适配器 `src/.../methods/<name>.py`，`run(...) -> MethodResult`；
-2. 输出满足 §1 的坐标系 / 单位；
-3. 建 `docs/methods/<name>/` 四件套，写清输入 / 输出 / 预处理 / 计时口径 / 失败模式 / 许可；
-4. 跑全量，`outputs/<name>/metrics.json` 归档到 `docs/methods/<name>/results/metrics.json`；
-5. 更新根 `README.md` 榜单与 `docs/metrics/raw/summary.json`。
+1. 复制 `methods/_template/` 为 `methods/<name>/`（snake_case），改 `method.json` 与 `adapter.py`；
+2. 输出满足 §1 的坐标系 / 单位；产物写 `paths.method_outputs_dir(name)`；
+3. 写齐 `methods/<name>/README.md`（输入 / 输出 / 预处理 / 计时口径 / 失败模式 / 许可）与 `paper/`、`results/`、`data/` 说明；
+4. 跑全量，`outputs/metrics.json` 归档到 `methods/<name>/results/metrics.json`；
+5. 更新根 `README.md` 榜单并跑 `report` 生成 `docs/metrics/raw/summary.json`。
